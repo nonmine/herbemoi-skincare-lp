@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id              String          @id
+  name            String?
+  email           String          @unique
+  image           String?
+  age             Int?
+  gender          String?
+  height          Float?
+  currentWeight   Float?
+  targetWeight    Float?
+  targetDeadline  DateTime?
+  activityLevel   String?
+  dietPurpose     String?
+  coachTone       String          @default("gentle")
+  isAdmin         Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  weightRecords   WeightRecord[]
+  subscription    Subscription?
+  aiChats         AiChat[]
+  aiReports       AiReport[]
+  coachMessages   CoachMessage[]
+  notifications   Notification[]
+}
+
+model WeightRecord {
+  id                 String   @id @default(cuid())
+  userId             String
+  weight             Float
+  bodyFatPercentage  Float?
+  bmi                Float?
+  recordDate         DateTime
+  memo               String?
+  sleepHours         Float?
+  mealMemo           String?
+  exerciseMemo       String?
+  condition          String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordDate])
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?   @unique
+  planType             String?
+  status               String    @default("inactive")
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AiChat {
+  id         String   @id @default(cuid())
+  userId     String
+  message    String
+  aiResponse String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model AiReport {
+  id         String   @id @default(cuid())
+  userId     String
+  reportType String
+  content    String
+  startDate  DateTime
+  endDate    DateTime
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, reportType])
+}
+
+model CoachMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  content   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
