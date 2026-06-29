@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 
 const password = "nonP2sor%21";
-const ref = "zcsvizvsmvplxehpgpyx";
+const ref = "ypklbreroxbwnjarjodg";
 const host = "aws-1-ap-northeast-1.pooler.supabase.com";
 
 const variants = [

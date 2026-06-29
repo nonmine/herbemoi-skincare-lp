@@ -4,25 +4,44 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RebodyIcon } from "@/components/RebodyIcon";
+import { PremiumIcon } from "@/components/PremiumIcon";
 import { fetchJson } from "@/lib/fetch-json";
 import { createClient } from "@/lib/supabase/client";
 import { NAV_ICONS, type NavTab } from "./NavIcons";
 
-const MAIN_NAV: { id: NavTab; label: string; href: string }[] = [
+const MAIN_NAV: {
+  id: NavTab;
+  label: string;
+  href: string;
+  mobileLabel?: string;
+  premium?: boolean;
+}[] = [
   { id: "home", label: "ホーム", href: "/dashboard" },
   { id: "record", label: "記録", href: "/records" },
   { id: "report", label: "レポート", href: "/graphs" },
-  { id: "billing", label: "サブスクリプション", href: "/billing" },
-  { id: "settings", label: "設定", href: "/settings" },
+  { id: "coach", label: "AIコーチ", href: "/coach", premium: true },
+  { id: "billing", label: "サブスクリプション", mobileLabel: "プラン", href: "/billing" },
 ];
 
-function isActive(pathname: string, href: string, id: NavTab) {
-  if (id === "home") return pathname === "/dashboard";
-  if (id === "record") return pathname.startsWith("/records");
-  if (id === "report") return pathname === "/graphs" || pathname.startsWith("/ai-reports");
-  if (id === "billing") return pathname.startsWith("/billing");
-  if (id === "settings") return pathname === "/settings";
-  return pathname.startsWith(href);
+const MOBILE_NAV: NavTab[] = ["home", "record", "report", "coach", "settings"];
+
+function isActive(pathname: string, id: NavTab) {
+  switch (id) {
+    case "home":
+      return pathname === "/dashboard";
+    case "record":
+      return pathname.startsWith("/records");
+    case "report":
+      return pathname.startsWith("/graphs") || pathname.startsWith("/ai-reports");
+    case "coach":
+      return pathname.startsWith("/coach");
+    case "billing":
+      return pathname.startsWith("/billing");
+    case "settings":
+      return pathname === "/settings";
+    default:
+      return false;
+  }
 }
 
 function NavLink({
@@ -31,15 +50,17 @@ function NavLink({
   href,
   pathname,
   variant,
+  premium,
 }: {
   id: NavTab;
   label: string;
   href: string;
   pathname: string;
   variant: "bottom" | "side";
+  premium?: boolean;
 }) {
   const Icon = NAV_ICONS[id];
-  const active = isActive(pathname, href, id);
+  const active = isActive(pathname, id);
   return (
     <Link
       href={href}
@@ -50,6 +71,9 @@ function NavLink({
         <Icon />
       </span>
       <span className="rb-nav__label">{label}</span>
+      {premium && variant === "side" && (
+        <PremiumIcon size={14} className="rb-nav__premium" />
+      )}
     </Link>
   );
 }
@@ -76,6 +100,9 @@ export function RebodyAppNav() {
     router.refresh();
   }
 
+  const settingsActive = isActive(pathname, "settings");
+  const SettingsIcon = NAV_ICONS.settings;
+
   return (
     <>
       <aside className="rb-sidebar" aria-label="サイドメニュー">
@@ -93,25 +120,44 @@ export function RebodyAppNav() {
               href={item.href}
               pathname={pathname}
               variant="side"
+              premium={item.premium}
             />
           ))}
         </nav>
-        <button type="button" className="rb-sidebar__logout" onClick={logout}>
-          ログアウト
-        </button>
+        <div className="rb-sidebar__footer">
+          <Link
+            href="/settings"
+            className={`rb-sidebar__footer-settings ${settingsActive ? "rb-sidebar__footer-settings--active" : ""}`}
+          >
+            <span className="rb-sidebar__footer-icon">
+              <SettingsIcon />
+            </span>
+            <span>設定</span>
+          </Link>
+          <button type="button" className="rb-sidebar__footer-logout" onClick={logout}>
+            ログアウト
+          </button>
+        </div>
       </aside>
 
       <nav className="rb-nav rb-nav--bottom" aria-label="メインナビゲーション">
-        {MAIN_NAV.map((item) => (
-          <NavLink
-            key={item.id}
-            id={item.id}
-            label={item.label}
-            href={item.href}
-            pathname={pathname}
-            variant="bottom"
-          />
-        ))}
+        {MOBILE_NAV.map((id) => {
+          const item =
+            id === "settings"
+              ? { id, label: "設定", href: "/settings" as const }
+              : MAIN_NAV.find((n) => n.id === id)!;
+          return (
+            <NavLink
+              key={item.id}
+              id={item.id}
+              label={"mobileLabel" in item && item.mobileLabel ? item.mobileLabel : item.label}
+              href={item.href}
+              pathname={pathname}
+              variant="bottom"
+              premium={"premium" in item ? item.premium : undefined}
+            />
+          );
+        })}
       </nav>
     </>
   );

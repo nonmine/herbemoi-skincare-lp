@@ -14,7 +14,7 @@ export function PremiumGate({ children, isPremium }: { children: React.ReactNode
         Re:body <span className="text-sm font-normal tracking-widest text-amber-600">premium</span>
       </p>
       <p className="mt-2 px-4 text-sm text-slate-600">
-        AIチャット・専属コーチ・レポートは premium プランでご利用いただけます。
+        AIチャット・専属コーチは premium プランでご利用いただけます。レポートは無料です。
       </p>
       <Link href="/billing" className="btn-primary mx-auto mb-5 mt-4 inline-flex">
         premium に登録する

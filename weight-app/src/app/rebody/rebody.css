@@ -930,6 +930,17 @@
   opacity: 0.75;
 }
 
+.rb-nav__item--side .rb-nav__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.rb-nav__premium {
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
 .rb-nav__item--side {
   flex: none;
   flex-direction: row;
@@ -1882,6 +1893,8 @@
     flex-direction: column;
     gap: 6px;
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
   }
 
   .rb-nav--bottom {
@@ -2290,6 +2303,69 @@
   cursor: pointer;
   text-align: left;
   border-radius: var(--rb-radius-sm);
+}
+
+.rb-sidebar__footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.rb-sidebar__footer-settings {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--rb-radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--rb-text-muted);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rb-sidebar__footer-settings:hover {
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--rb-brown);
+}
+
+.rb-sidebar__footer-settings--active {
+  color: var(--rb-brown);
+  font-weight: 600;
+  background: rgba(168, 200, 232, 0.2);
+}
+
+.rb-sidebar__footer-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.rb-sidebar__footer-logout {
+  margin-left: 50px;
+  padding: 4px 12px 8px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 11px;
+  color: var(--rb-brown-light);
+  cursor: pointer;
+  text-align: left;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.rb-sidebar__footer-logout:hover {
+  opacity: 1;
+  color: var(--rb-brown);
 }
 
 .rb-sidebar__logout:hover {

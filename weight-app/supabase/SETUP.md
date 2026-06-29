@@ -70,6 +70,7 @@ npx prisma db push
 ## 6. 動作確認
 
 ```bash
+npm run check:supabase
 npm run dev
 ```
 
@@ -77,6 +78,16 @@ npm run dev
 2. ログイン後 `/dashboard` に遷移すること
 3. Supabase Dashboard → **Authentication** → **Users** にユーザーが表示されること
 4. **Table Editor** に `User` テーブル（Prisma）が作成され行が入ること
+
+## トラブルシューティング
+
+`npm run check:supabase` で接続を確認してください。ログイン・会員登録は **Supabase Auth のみ** を使用します。
+
+| 症状 | 対処 |
+|------|------|
+| 「Supabase に接続できません」 | ダッシュボードでプロジェクトを作成または復旧し、`.env` の URL・キー・DB 接続文字列を更新 |
+| ログイン成功後にプロフィール保存失敗 | `DATABASE_URL` を再コピーし `npx prisma db push` |
+| 環境変数変更後も動かない | `npm run dev` を再起動 |
 
 ## アーキテクチャ
 

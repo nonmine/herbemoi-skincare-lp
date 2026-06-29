@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, Suspense } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getAuthErrorMessage } from "@/lib/supabase/auth-errors";
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -19,31 +21,49 @@ function LoginForm() {
     setError("");
     setLoading(true);
 
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    setLoading(false);
+      if (authError) {
+        setError(getAuthErrorMessage(authError));
+        return;
+      }
 
-    if (authError) {
-      setError("メールアドレスまたはパスワードが正しくありません");
-      return;
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        setError("ログインに成功しましたがセッションを取得できませんでした。ページを再読み込みしてください。");
+        return;
+      }
+
+      await fetch("/api/user/bootstrap", { method: "POST", body: JSON.stringify({}) });
+      router.push(redirect);
+      router.refresh();
+    } catch (err) {
+      setError(getAuthErrorMessage(err instanceof Error ? err : new Error(String(err))));
+    } finally {
+      setLoading(false);
     }
-
-    await fetch("/api/user/bootstrap", { method: "POST", body: JSON.stringify({}) });
-    router.push(redirect);
-    router.refresh();
   }
 
   async function googleLogin() {
-    const origin = window.location.origin;
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(redirect)}`,
-      },
-    });
+    setError("");
+    try {
+      const origin = window.location.origin;
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(redirect)}`,
+        },
+      });
+      if (oauthError) {
+        setError(getAuthErrorMessage(oauthError));
+      }
+    } catch (err) {
+      setError(getAuthErrorMessage(err instanceof Error ? err : new Error(String(err))));
+    }
   }
 
   return (
@@ -56,6 +76,11 @@ function LoginForm() {
         {searchParams.get("confirm") && (
           <p className="mt-2 text-sm text-amber-700">
             確認メールを送信しました。メール内のリンクを開いてからログインしてください。
+          </p>
+        )}
+        {searchParams.get("error") === "auth" && (
+          <p className="mt-2 text-sm text-red-600">
+            認証に失敗しました。もう一度お試しください。
           </p>
         )}
         <form onSubmit={onSubmit} className="mt-6 space-y-4">

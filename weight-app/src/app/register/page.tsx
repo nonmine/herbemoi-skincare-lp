@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getAuthErrorMessage } from "@/lib/supabase/auth-errors";
+
 export default function RegisterPage() {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -20,43 +22,46 @@ export default function RegisterPage() {
     const password = String(fd.get("password"));
     const name = String(fd.get("name"));
 
-    const { data, error: signUpError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { name },
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
-      },
-    });
+    try {
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { name },
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        },
+      });
 
-    if (signUpError) {
-      setLoading(false);
-      setError(signUpError.message || "登録に失敗しました");
-      return;
-    }
+      if (signUpError) {
+        setError(getAuthErrorMessage(signUpError));
+        return;
+      }
 
-    if (data.session) {
-      const profile = Object.fromEntries(
-        Array.from(fd.entries()).filter(([k]) => k !== "email" && k !== "password")
-      );
+      if (data.session) {
+        const profile = Object.fromEntries(
+          Array.from(fd.entries()).filter(([k]) => k !== "email" && k !== "password")
+        );
       const boot = await fetch("/api/user/bootstrap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(profile),
       });
-      setLoading(false);
       if (!boot.ok) {
-        const j = await boot.json();
+        const j = await boot.json().catch(() => ({}));
         setError(j.error || "プロフィール保存に失敗しました");
         return;
       }
-      router.push("/dashboard");
-      router.refresh();
-      return;
-    }
+        router.push("/dashboard");
+        router.refresh();
+        return;
+      }
 
-    setLoading(false);
-    router.push("/login?confirm=1&registered=1");
+      router.push("/login?confirm=1&registered=1");
+    } catch (err) {
+      setError(getAuthErrorMessage(err instanceof Error ? err : new Error(String(err))));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

@@ -9,14 +9,16 @@
     "lint": "next lint",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
+    "check:supabase": "node scripts/check-supabase.mjs",
+    "check:auth": "node scripts/test-auth.mjs",
     "premium-icon": "node scripts/make-premium-icon-transparent.mjs",
     "stripe:listen": "stripe listen --forward-to localhost:3000/api/stripe/webhook",
     "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
-    "@supabase/ssr": "^0.5.2",
-    "@supabase/supabase-js": "^2.106.1",
+    "@supabase/ssr": "^0.12.0",
+    "@supabase/supabase-js": "^2.108.2",
     "chart.js": "^4.4.6",
     "date-fns": "^4.1.0",
     "lucide-react": "^1.16.0",

@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { fetchJson } from "@/lib/fetch-json";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SettingsPage() {
+  const router = useRouter();
+  const supabase = createClient();
   const [name, setName] = useState("");
   const [coachTone, setCoachTone] = useState("gentle");
   const [saved, setSaved] = useState(false);
@@ -42,7 +46,7 @@ export default function SettingsPage() {
         <p className="text-sm text-slate-600">
           {isPremium
             ? "Premium 契約中です。解約・プラン変更はサブスクリプションから行えます。"
-            : "Premium に登録すると AI チャット・コーチ・レポートが使えます。"}
+            : "Premium に登録すると AIコーチが使えます。レポート（グラフ・分析）は無料です。"}
         </p>
         <Link href="/billing" className="btn-primary flex min-h-[48px] w-full items-center justify-center">
           {isPremium ? "契約の管理・解約" : "Premium に登録する"}
@@ -69,6 +73,18 @@ export default function SettingsPage() {
       <p className="text-xs text-slate-500">
         メール・Webプッシュ通知の詳細設定は今後のバージョンで追加予定です（MVPではアプリ内通知・コーチメッセージを中心に実装）。
       </p>
+
+      <button
+        type="button"
+        className="w-full py-2 text-center text-xs text-slate-500 hover:text-slate-700 md:hidden"
+        onClick={async () => {
+          await supabase.auth.signOut();
+          router.push("/");
+          router.refresh();
+        }}
+      >
+        ログアウト
+      </button>
     </div>
   );
 }

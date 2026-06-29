@@ -1,4 +1,4 @@
-import { CreditCard, Pencil, Settings } from "lucide-react";
+import { CreditCard, Pencil, Settings, Sparkles } from "lucide-react";
 
 type NavIconProps = { className?: string };
 
@@ -38,6 +38,10 @@ export function NavIconReport({ className }: NavIconProps) {
   );
 }
 
+export function NavIconCoach({ className }: NavIconProps) {
+  return <Sparkles className={className} size={24} strokeWidth={1.9} aria-hidden />;
+}
+
 export function NavIconBilling({ className }: NavIconProps) {
   return <CreditCard className={className} size={24} strokeWidth={1.9} aria-hidden />;
 }
@@ -50,6 +54,7 @@ export const NAV_ICONS = {
   home: NavIconHome,
   record: NavIconRecord,
   report: NavIconReport,
+  coach: NavIconCoach,
   billing: NavIconBilling,
   settings: NavIconSettings,
 } as const;

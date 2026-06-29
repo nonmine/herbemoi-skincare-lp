@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isPremiumUser } from "@/lib/subscription";
 import { generateText, MEDICAL_DISCLAIMER } from "@/lib/openai";
 import { isDemoMode, generateDemoReport } from "@/lib/ai-demo";
 import {
@@ -26,11 +25,6 @@ function formatPeriod(start: Date, end: Date): string {
 export async function POST(req: Request) {
   const user = await requireUser();
   if (!user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const premium = await isPremiumUser(user.id);
-  if (!premium) {
-    return NextResponse.json({ error: "有料プラン限定", code: "PREMIUM_REQUIRED" }, { status: 403 });
-  }
 
   const { type } = schema.parse(await req.json());
   const now = new Date();

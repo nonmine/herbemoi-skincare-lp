@@ -7,7 +7,13 @@ import { fetchJson } from "@/lib/fetch-json";
 import { normalizeWeightRecords, type WeightRecordsResponse } from "@/lib/weight-records";
 
 type Record = { weight: number; recordDate: string; bmi?: number | null };
-type Sub = { isPremium: boolean; status?: string; dbAvailable?: boolean; warning?: string };
+type Sub = {
+  isPremium: boolean;
+  featuresUnlocked?: boolean;
+  status?: string;
+  dbAvailable?: boolean;
+  warning?: string;
+};
 type GoalsResponse = {
   progress?: { remaining?: number; progressPercent?: number } | null;
   dbAvailable?: boolean;
@@ -18,6 +24,7 @@ export default function DashboardPage() {
   const [records, setRecords] = useState<Record[]>([]);
   const [sub, setSub] = useState<Sub>({ isPremium: false, status: "free" });
   const [analysis, setAnalysis] = useState<string | null>(null);
+  const [coachMessage, setCoachMessage] = useState<string | null>(null);
   const [goal, setGoal] = useState<{ remaining?: number; progressPercent?: number }>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dbHint, setDbHint] = useState(false);
@@ -82,14 +89,25 @@ export default function DashboardPage() {
     });
   }, []);
 
+  const featuresUnlocked = sub.featuresUnlocked === true || sub.isPremium;
+
   useEffect(() => {
-    if (!sub.isPremium) return;
+    if (!featuresUnlocked) return;
     fetchJson<{ analysis?: string }>("/api/ai/analyze")
       .then((res) => {
         if (res.ok) setAnalysis(res.data.analysis ?? null);
       })
       .catch(() => {});
-  }, [sub.isPremium]);
+  }, [featuresUnlocked]);
+
+  useEffect(() => {
+    if (!featuresUnlocked) return;
+    fetchJson<{ todayMessage?: string | null }>("/api/coach/messages")
+      .then((res) => {
+        if (res.ok) setCoachMessage(res.data.todayMessage ?? null);
+      })
+      .catch(() => {});
+  }, [featuresUnlocked]);
 
   const latest = records[0];
 
@@ -131,15 +149,44 @@ export default function DashboardPage() {
           今日の記録を追加
         </Link>
         <Link href="/graphs" className="btn-secondary">
-          グラフを見る
+          レポートを見る
         </Link>
-        {!sub.isPremium && (
+        {!featuresUnlocked && (
           <Link href="/billing" className="btn-secondary">
             PremiumでAIサポート
           </Link>
         )}
+        {featuresUnlocked && (
+          <Link href="/coach" className="btn-secondary">
+            AIコーチを開く
+          </Link>
+        )}
       </div>
-      {sub.isPremium && analysis && (
+      {!featuresUnlocked && (
+        <div className="card border-pink-100 bg-gradient-to-br from-pink-50/60 to-white">
+          <h2 className="font-bold">AIコーチ（Premium）</h2>
+          <p className="mt-2 text-sm text-slate-600">
+            毎日の応援メッセージと、記録に基づいた相談ができます。Premium に登録すると利用可能です。
+          </p>
+          <Link href="/billing" className="btn-primary mt-4 inline-flex">
+            Premium に登録する
+          </Link>
+        </div>
+      )}
+      {featuresUnlocked && (
+        <div className="card border-brand-100 bg-gradient-to-br from-brand-50/50 to-white">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-bold">AIコーチ</h2>
+            <Link href="/coach" className="text-sm font-medium text-brand-700 hover:underline">
+              すべて見る →
+            </Link>
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            {coachMessage || "コーチからのメッセージを準備中です。記録を続けるとパーソナルなアドバイスが届きます。"}
+          </p>
+        </div>
+      )}
+      {featuresUnlocked && analysis && (
         <div className="card">
           <h2 className="font-bold">AI分析（概要）</h2>
           <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{analysis}</p>

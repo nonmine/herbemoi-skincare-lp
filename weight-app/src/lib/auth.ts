@@ -10,19 +10,24 @@ export type AuthUser = {
 };
 
 export async function getAuthUser(): Promise<AuthUser | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  if (!user?.id || !user.email) return null;
+    if (!user?.id || !user.email) return null;
 
-  return {
-    id: user.id,
-    email: user.email,
-    name: user.user_metadata?.name ?? null,
-    isAdmin: isAdminEmail(user.email),
-  };
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.user_metadata?.name ?? null,
+      isAdmin: isAdminEmail(user.email),
+    };
+  } catch (err) {
+    console.error("[getAuthUser] Supabase unavailable:", err);
+    return null;
+  }
 }
 
 /** Supabase 認証済み + Prisma プロフィールを保証（DB 障害時も認証情報は返す） */

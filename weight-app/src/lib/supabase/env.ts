@@ -2,8 +2,7 @@
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? "";
 
-const SETUP_HINT =
-  "https://supabase.com/dashboard/project/zcsvizvsmvplxehpgpyx/settings/api";
+const SETUP_HINT = "https://supabase.com/dashboard → Project Settings → API";
 
 export function getSupabaseUrl(): string {
   if (!SUPABASE_URL) {

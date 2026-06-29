@@ -84,13 +84,17 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({ ok: true, user });
+    return NextResponse.json({ ok: true, database: true, user });
   } catch (e) {
     if (e instanceof z.ZodError) {
       return NextResponse.json({ error: "入力内容を確認してください" }, { status: 400 });
     }
-    console.error(e);
-    return NextResponse.json({ error: "プロフィールの保存に失敗しました" }, { status: 500 });
+    console.error("[api/user/bootstrap]", e);
+    return NextResponse.json({
+      ok: true,
+      database: false,
+      warning: "データベースに接続できないため、プロフィールは後で保存されます。",
+    });
   }
 }
 

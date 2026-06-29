@@ -5,17 +5,30 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PremiumIcon } from "@/components/PremiumIcon";
+import { APP_NAV_ICONS, AppNavIcon } from "@/components/AppNavIcons";
+import type { LucideIcon } from "lucide-react";
 
-const links = [
-  { href: "/dashboard", label: "ホーム" },
-  { href: "/records", label: "記録" },
-  { href: "/graphs", label: "グラフ" },
-  { href: "/goals", label: "目標" },
-  { href: "/coach", label: "コーチ", premium: true },
-  { href: "/ai-chat", label: "AI相談", premium: true },
-  { href: "/billing", label: "サブスクリプション" },
-  { href: "/settings", label: "設定" },
+type NavLink = {
+  href: string;
+  label: string;
+  mobileLabel?: string;
+  premium?: boolean;
+  icon: LucideIcon;
+};
+
+const links: NavLink[] = [
+  { href: "/dashboard", label: "ホーム", icon: APP_NAV_ICONS.home },
+  { href: "/records", label: "記録", icon: APP_NAV_ICONS.records },
+  { href: "/graphs", label: "レポート", icon: APP_NAV_ICONS.report },
+  { href: "/coach", label: "AIコーチ", premium: true, icon: APP_NAV_ICONS.coach },
+  { href: "/billing", label: "サブスクリプション", mobileLabel: "プラン", icon: APP_NAV_ICONS.billing },
+  { href: "/settings", label: "設定", icon: APP_NAV_ICONS.settings },
 ];
+
+function isActive(pathname: string, href: string) {
+  if (href === "/dashboard") return pathname === "/dashboard";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function AppNav() {
   const pathname = usePathname();
@@ -63,24 +76,30 @@ export function AppNav() {
           <p className="mt-1 truncate text-xs text-slate-500">{email}</p>
         </div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium ${
-                pathname === l.href || pathname.startsWith(l.href + "/")
-                  ? "bg-brand-50 text-brand-800"
-                  : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {l.label}
-              {l.premium && (
-                <PremiumIcon size={16} className="shrink-0 opacity-90" />
-              )}
-            </Link>
-          ))}
+          {links.map((l) => {
+            const active = isActive(pathname, l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
+                  active ? "bg-brand-50 text-brand-800" : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <AppNavIcon
+                  icon={l.icon}
+                  className={`shrink-0 ${active ? "text-brand-700" : "text-slate-500"}`}
+                />
+                <span className="min-w-0 flex-1 truncate">{l.label}</span>
+                {l.premium && <PremiumIcon size={16} className="shrink-0 opacity-90" />}
+              </Link>
+            );
+          })}
           {isAdmin && (
-            <Link href="/admin" className="block rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">
+            <Link
+              href="/admin"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+            >
               管理
             </Link>
           )}
@@ -96,18 +115,24 @@ export function AppNav() {
         </div>
       </aside>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-slate-200 bg-white md:hidden">
-        {links.slice(0, 5).map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className={`flex-1 py-2 text-center text-[10px] ${
-              pathname.startsWith(l.href) ? "font-semibold text-brand-700" : "text-slate-500"
-            }`}
-          >
-            {l.label}
-          </Link>
-        ))}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        {links.map((l) => {
+          const active = isActive(pathname, l.href);
+          return (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 px-0.5 py-1.5 ${
+                active ? "text-brand-700" : "text-slate-500"
+              }`}
+            >
+              <AppNavIcon icon={l.icon} className={active ? "text-brand-700" : "text-slate-400"} />
+              <span className={`w-full truncate text-center text-[9px] leading-tight ${active ? "font-semibold" : ""}`}>
+                {l.mobileLabel ?? l.label}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
     </>
   );

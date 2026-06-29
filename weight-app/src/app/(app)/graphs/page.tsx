@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { subDays, subMonths, subYears } from "date-fns";
 import { WeightChart } from "@/components/WeightChart";
+import { ReportAiSection } from "@/components/ReportAiSection";
 import { normalizeWeightRecords } from "@/lib/weight-records";
 import type { WeightRecordsResponse } from "@/lib/weight-records";
 
@@ -76,56 +77,65 @@ export default function GraphsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">グラフ</h1>
-      {loadError && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          {loadError}
-        </div>
-      )}
-      <div className="flex flex-wrap gap-2">
-        {PERIODS.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-              period === p.key
-                ? "border border-sky-300 bg-gradient-to-r from-sky-200/90 to-indigo-200/80 text-sky-900 shadow-sm"
-                : "border border-sky-100 bg-white/70 text-slate-600 hover:bg-sky-50/70"
-            }`}
-            onClick={() => setPeriod(p.key)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        {(["weight", "bodyFat", "bmi"] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            className={`rounded-full px-3.5 py-1.5 text-sm transition ${
-              mode === m
-                ? "border border-indigo-200 bg-gradient-to-r from-indigo-100 to-sky-100 text-indigo-700 shadow-sm"
-                : "border border-sky-100 bg-white/70 text-slate-600 hover:bg-sky-50/70"
-            }`}
-            onClick={() => setMode(m)}
-          >
-            {m === "weight" ? "体重" : m === "bodyFat" ? "体脂肪" : "BMI"}
-          </button>
-        ))}
-      </div>
-      {weekChange != null && (
-        <p className="text-sm text-slate-600">直近7日の変化: {weekChange > 0 ? "+" : ""}{weekChange} kg</p>
-      )}
-      <div className="card border-sky-100/80 bg-white/72">
-        {safeRecords.length === 0 ? (
-          <p className="py-12 text-center text-slate-500">まだ記録がありません</p>
-        ) : filtered.length > 0 ? (
-          <WeightChart data={filtered} targetWeight={targetWeight} mode={mode} />
-        ) : (
-          <p className="py-12 text-center text-slate-500">この期間のデータがありません</p>
+      <h1 className="text-2xl font-bold">レポート</h1>
+
+      <section className="space-y-4">
+        <h2 className="text-lg font-bold">体重グラフ</h2>
+        {loadError && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            {loadError}
+          </div>
         )}
-      </div>
+        <div className="flex flex-wrap gap-2">
+          {PERIODS.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                period === p.key
+                  ? "border border-sky-300 bg-gradient-to-r from-sky-200/90 to-indigo-200/80 text-sky-900 shadow-sm"
+                  : "border border-sky-100 bg-white/70 text-slate-600 hover:bg-sky-50/70"
+              }`}
+              onClick={() => setPeriod(p.key)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          {(["weight", "bodyFat", "bmi"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+                mode === m
+                  ? "border border-indigo-200 bg-gradient-to-r from-indigo-100 to-sky-100 text-indigo-700 shadow-sm"
+                  : "border border-sky-100 bg-white/70 text-slate-600 hover:bg-sky-50/70"
+              }`}
+              onClick={() => setMode(m)}
+            >
+              {m === "weight" ? "体重" : m === "bodyFat" ? "体脂肪" : "BMI"}
+            </button>
+          ))}
+        </div>
+        {weekChange != null && (
+          <p className="text-sm text-slate-600">
+            直近7日の変化: {weekChange > 0 ? "+" : ""}
+            {weekChange} kg
+          </p>
+        )}
+        <div className="card border-sky-100/80 bg-white/72">
+          {safeRecords.length === 0 ? (
+            <p className="py-12 text-center text-slate-500">まだ記録がありません</p>
+          ) : filtered.length > 0 ? (
+            <WeightChart data={filtered} targetWeight={targetWeight} mode={mode} />
+          ) : (
+            <p className="py-12 text-center text-slate-500">この期間のデータがありません</p>
+          )}
+        </div>
+      </section>
+
+      <ReportAiSection />
     </div>
   );
 }
