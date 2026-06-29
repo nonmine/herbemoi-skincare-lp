@@ -45,7 +45,7 @@ export function ReportAiSection() {
   }
 
   return (
-    <section className="space-y-4 border-t border-slate-200/80 pt-8">
+    <section className="rb-report-section space-y-4 border-t border-slate-200/80 pt-8">
       <div>
         <h2 className="text-lg font-bold">AI分析レポート</h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -59,10 +59,10 @@ export function ReportAiSection() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="rb-report-toolbar">
         <button
           type="button"
-          className="btn-primary"
+          className="btn-primary max-w-full"
           disabled={loading}
           onClick={() => generate("weekly")}
         >
@@ -70,7 +70,7 @@ export function ReportAiSection() {
         </button>
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary max-w-full"
           disabled={loading}
           onClick={() => generate("monthly")}
         >
@@ -80,12 +80,12 @@ export function ReportAiSection() {
 
       <ul className="space-y-4">
         {safeReports.map((r) => (
-          <li key={r.id} className="card">
+          <li key={r.id} className="card max-w-full min-w-0">
             <p className="text-xs text-slate-500">
               {r.reportType === "weekly" ? "週次" : "月次"} ·{" "}
               {new Date(r.createdAt).toLocaleString("ja-JP")}
             </p>
-            <div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+            <div className="mt-2 break-words whitespace-pre-wrap text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]">
               {r.content}
             </div>
           </li>

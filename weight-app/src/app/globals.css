@@ -10,11 +10,26 @@
   --brand: #16a34a;
 }
 
+html {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+}
+
 body {
   color: var(--text);
   background: var(--bg);
   overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
   -webkit-overflow-scrolling: touch;
+}
+
+main {
+  display: block;
+  overflow-x: hidden;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* premium / アプリアイコン：白背景が乗らないよう明示 */
@@ -26,10 +41,10 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm;
+    @apply max-w-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm;
   }
   .btn {
-    @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition;
+    @apply inline-flex max-w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition;
   }
   .btn-primary {
     @apply btn bg-brand-600 text-white hover:bg-brand-700;

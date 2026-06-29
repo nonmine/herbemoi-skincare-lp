@@ -77,7 +77,7 @@ export function WeightChart({
   };
 
   return (
-    <div className="h-64 w-full md:h-80">
+    <div className="rb-chart-wrap h-64 w-full min-w-0 max-w-full md:h-80">
       <Line
         data={chartData}
         options={{

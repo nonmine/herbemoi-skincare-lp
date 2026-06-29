@@ -76,22 +76,22 @@ export default function GraphsPage() {
       : null;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">
       <h1 className="text-2xl font-bold">レポート</h1>
 
-      <section className="space-y-4">
+      <section className="rb-report-section space-y-4">
         <h2 className="text-lg font-bold">体重グラフ</h2>
         {loadError && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             {loadError}
           </div>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="rb-report-toolbar">
           {PERIODS.map((p) => (
             <button
               key={p.key}
               type="button"
-              className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+              className={`max-w-full rounded-full px-3.5 py-1.5 text-sm transition ${
                 period === p.key
                   ? "border border-sky-300 bg-gradient-to-r from-sky-200/90 to-indigo-200/80 text-sky-900 shadow-sm"
                   : "border border-sky-100 bg-white/70 text-slate-600 hover:bg-sky-50/70"
@@ -102,12 +102,12 @@ export default function GraphsPage() {
             </button>
           ))}
         </div>
-        <div className="flex gap-2">
+        <div className="rb-report-toolbar">
           {(["weight", "bodyFat", "bmi"] as const).map((m) => (
             <button
               key={m}
               type="button"
-              className={`rounded-full px-3.5 py-1.5 text-sm transition ${
+              className={`max-w-full rounded-full px-3.5 py-1.5 text-sm transition ${
                 mode === m
                   ? "border border-indigo-200 bg-gradient-to-r from-indigo-100 to-sky-100 text-indigo-700 shadow-sm"
                   : "border border-sky-100 bg-white/70 text-slate-600 hover:bg-sky-50/70"
@@ -124,7 +124,7 @@ export default function GraphsPage() {
             {weekChange} kg
           </p>
         )}
-        <div className="card border-sky-100/80 bg-white/72">
+        <div className="card rb-chart-wrap border-sky-100/80 bg-white/72">
           {safeRecords.length === 0 ? (
             <p className="py-12 text-center text-slate-500">まだ記録がありません</p>
           ) : filtered.length > 0 ? (
