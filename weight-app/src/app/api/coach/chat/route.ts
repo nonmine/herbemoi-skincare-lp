@@ -13,6 +13,35 @@ import {
 
 const schema = z.object({ message: z.string().min(1).max(2000) });
 
+async function loadCoachDemoContext(userId: string) {
+  try {
+    const profile = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { weightRecords: { orderBy: { recordDate: "desc" }, take: 14 } },
+    });
+    if (!profile) return {};
+    return {
+      name: profile.name,
+      currentWeight: profile.currentWeight,
+      targetWeight: profile.targetWeight,
+      recordCount: profile.weightRecords.length,
+    };
+  } catch (err) {
+    console.warn("[api/coach/chat] demo context skipped:", err);
+    return {};
+  }
+}
+
+async function saveCoachChat(userId: string, message: string, reply: string) {
+  try {
+    await prisma.aiChat.create({
+      data: { userId, message, aiResponse: reply },
+    });
+  } catch (err) {
+    console.warn("[api/coach/chat] chat save skipped:", err);
+  }
+}
+
 const COACH_SYSTEM_BASE = `あなたは体重管理アプリの専属AIコーチです。ユーザーの記録を踏まえ、次のテーマについて実用的で前向きなアドバイスを日本語で返してください。
 - 体重管理（記録の習慣、目標への進め方、減量ペース）
 - 食事（バランス、外食・間食への対処）
@@ -31,33 +60,21 @@ export async function POST(req: Request) {
 
     const { message } = schema.parse(await req.json());
 
-    const profile = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { weightRecords: { orderBy: { recordDate: "desc" }, take: 14 } },
-    });
-
     if (isDemoMode()) {
-      const reply = generateCoachDemoResponse(message, {
-        name: profile?.name,
-        currentWeight: profile?.currentWeight,
-        targetWeight: profile?.targetWeight,
-        recordCount: profile?.weightRecords.length ?? 0,
-      });
-
-      try {
-        await prisma.aiChat.create({
-          data: { userId: user.id, message, aiResponse: reply },
-        });
-      } catch {
-        // デモ時は DB 保存失敗でも返答は返す
-      }
-
+      const ctx = await loadCoachDemoContext(user.id);
+      const reply = generateCoachDemoResponse(message, ctx);
+      await saveCoachChat(user.id, message, reply);
       return NextResponse.json({
         reply,
         source: "demo",
         disclaimer: MEDICAL_DISCLAIMER,
       });
     }
+
+    const profile = await prisma.user.findUnique({
+      where: { id: user.id },
+      include: { weightRecords: { orderBy: { recordDate: "desc" }, take: 14 } },
+    });
 
     const premium = await isPremiumUser(user.id);
     if (!premium) {

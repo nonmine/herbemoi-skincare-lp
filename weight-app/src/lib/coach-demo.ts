@@ -1,7 +1,8 @@
 /** AIコーチ専用デモ応答（API 不使用・課金なし） */
 
 export function isDemoMode(): boolean {
-  return process.env.AI_DEMO_MODE === "true";
+  const value = process.env.AI_DEMO_MODE?.trim().toLowerCase();
+  return value === "true" || value === "1";
 }
 
 export type CoachDemoContext = {

@@ -6,7 +6,7 @@ import { AiDisclaimer } from "@/components/AiDisclaimer";
 
 export default function CoachPage() {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+    <div className="rb-coach-page mx-auto flex max-w-2xl flex-col gap-4">
       <div className="flex items-start gap-3">
         <PremiumIcon size={32} />
         <div>

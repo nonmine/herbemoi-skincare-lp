@@ -9,6 +9,7 @@ type ChatMsg = { role: "user" | "coach"; text: string; isUpsell?: boolean };
 
 type SubState = {
   isPremium?: boolean;
+  featuresUnlocked?: boolean;
   aiConfigured?: boolean;
   aiDemoMode?: boolean;
   aiDevFree?: boolean;
@@ -31,32 +32,48 @@ export function CoachChatPanel({
   showDisclaimer?: boolean;
 }) {
   const [canUseCoach, setCanUseCoach] = useState(false);
+  const [subReady, setSubReady] = useState(false);
   const [aiConfigured, setAiConfigured] = useState(true);
   const [aiDemoMode, setAiDemoMode] = useState(false);
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [loading, setLoading] = useState(false);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLFormElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    fetchJson<SubState>("/api/subscription").then((res) => {
-      if (res.ok) {
-        const premium = res.data.isPremium === true || res.data.aiDevFree === true;
-        const demo = res.data.aiDemoMode === true;
-        setCanUseCoach(premium || demo);
-        setAiConfigured(res.data.aiConfigured !== false || demo);
-        setAiDemoMode(demo);
-      }
-    });
+    fetchJson<SubState>("/api/subscription")
+      .then((res) => {
+        if (res.ok) {
+          const premium =
+            res.data.featuresUnlocked === true ||
+            res.data.isPremium === true ||
+            res.data.aiDevFree === true;
+          const demo = res.data.aiDemoMode === true;
+          setCanUseCoach(premium || demo);
+          setAiConfigured(res.data.aiConfigured !== false || demo);
+          setAiDemoMode(demo);
+        }
+      })
+      .finally(() => setSubReady(true));
   }, []);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = messagesRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
   }, [msgs, loading]);
+
+  function focusComposer() {
+    window.requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+  }
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!input.trim() || loading) return;
+    if (!input.trim() || loading || !subReady) return;
 
     const text = input.trim();
     setInput("");
@@ -95,10 +112,14 @@ export function CoachChatPanel({
     setInput(prompt);
   }
 
-  const chatMaxHeight = embedded ? "min(40dvh, 360px)" : "min(52dvh, 480px)";
+  const chatMaxHeightStyle = embedded
+    ? ({ maxHeight: "min(40dvh, 360px)" } as const)
+    : undefined;
+  const inputDisabled = !subReady || (canUseCoach && !aiConfigured && !aiDemoMode);
+  const sendDisabled = loading || inputDisabled;
 
   return (
-    <div className={embedded ? "space-y-3" : "space-y-4"}>
+    <div className={`rb-coach-panel ${embedded ? "space-y-3" : "space-y-4"}`}>
       {!embedded && !canUseCoach && (
         <div className="rounded-xl border border-pink-200/80 bg-gradient-to-br from-pink-50/90 to-white p-4">
           <p className="text-sm font-medium text-slate-800">Premium で AIコーチが使えます</p>
@@ -134,13 +155,16 @@ export function CoachChatPanel({
       )}
 
       <div
-        className={`flex min-h-[240px] flex-col overflow-hidden p-0 ${
+        className={`rb-coach-card flex min-h-[240px] flex-col overflow-hidden p-0 ${
           embedded ? "rounded-xl border border-brand-100 bg-white" : "card"
         }`}
       >
         <div
-          className="flex-1 space-y-3 overflow-y-auto p-4"
-          style={{ maxHeight: chatMaxHeight }}
+          ref={messagesRef}
+          className={`rb-coach-messages flex-1 space-y-3 overflow-y-auto overscroll-y-contain p-4${
+            embedded ? "" : " rb-coach-messages--page"
+          }`}
+          style={chatMaxHeightStyle}
         >
           {msgs.length === 0 && (
             <div className="space-y-3">
@@ -187,21 +211,24 @@ export function CoachChatPanel({
           <div ref={bottomRef} />
         </div>
 
-        <form onSubmit={send} className="flex gap-2 border-t border-slate-100 p-3">
+        <form
+          ref={composerRef}
+          onSubmit={send}
+          className="rb-coach-composer flex gap-2 border-t border-slate-100 p-3"
+        >
           <input
-            className="input flex-1"
+            className="input rb-coach-input flex-1 text-base sm:text-sm"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="相談内容を入力（例: 運動を続けるコツは？）"
-            disabled={canUseCoach && !aiConfigured && !aiDemoMode}
+            disabled={inputDisabled}
             aria-label="コーチへの相談内容"
+            onFocus={focusComposer}
+            enterKeyHint="send"
+            autoComplete="off"
           />
-          <button
-            type="submit"
-            className="btn-primary shrink-0"
-            disabled={loading || (canUseCoach && !aiConfigured && !aiDemoMode)}
-          >
-            送信
+          <button type="submit" className="btn-primary shrink-0" disabled={sendDisabled}>
+            {!subReady ? "…" : "送信"}
           </button>
         </form>
       </div>
